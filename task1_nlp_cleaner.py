@@ -1,6 +1,9 @@
 import json
 import re
 
+STOP = {"the", "is", "on", "and", "do", "i", "my", "to", "from", "or", "can",
+        "how", "what", "after", "a", "in", "of", "for", "are", "with", "many", "get"}
+
 
 def clean_tickets(tickets):
     seen_ids = set()
@@ -18,8 +21,16 @@ def clean_tickets(tickets):
     return cleaned
 
 
+def stem(w):
+    return re.sub(r"(?<!s)(ing|ed|s)$", "", w) if len(w) > 4 else w
+
+
+def preprocess_text(text):
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return [stem(w) for w in words if w not in STOP]
+
+
 if __name__ == "__main__":
-    with open("data/support_tickets.json") as f:
-        tickets = json.load(f)
-    for t in clean_tickets(tickets):
-        print(t["ticket_id"], "|", t["query"])
+    print(preprocess_text("How do I reset my VPN password?? Urgent!!"))
+    print(preprocess_text("My laptop screen is flickering after the latest Windows update..."))
+    print(preprocess_text("How many paid sick leave days do interns and full-time employees get?"))
