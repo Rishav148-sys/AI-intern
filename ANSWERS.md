@@ -35,3 +35,21 @@ Answer using only the context above and cite the source.
 - **My choice: temperature 0.0-0.2** for the HR bot. Policy answers must be factual and
   consistent, and randomness increases the risk of hallucinated details. I would keep
   top_p near its default and tune only one of the two.
+
+  ## Scenario B: RAG Document Chunking Strategy
+
+### 1. Why not one embedding for the whole 50-page PDF?
+
+- A single fixed-size vector would blend every topic in the handbook into one vague
+  average, so specific questions would not match it well (information gets diluted).
+- Embedding models have a maximum input length, so most of 50 pages would be truncated.
+- Retrieval would return the whole document, wasting the LLM's context window and cost
+  and burying the relevant answer. Chunks let us retrieve only the few relevant passages.
+
+### 2. Why is chunk overlap important?
+
+- Chunk boundaries can cut a sentence or idea in half, e.g. a rule in one chunk and its
+  exception in the next, so neither chunk has the complete meaning.
+- Repeating ~50 words between consecutive chunks keeps context across the boundary, so
+  the relevant passage is more likely to be retrieved whole.
+- Trade-off: slightly more chunks, storage and duplicate matches, so overlap stays small.
