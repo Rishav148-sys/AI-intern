@@ -53,3 +53,25 @@ Answer using only the context above and cite the source.
 - Repeating ~50 words between consecutive chunks keeps context across the boundary, so
   the relevant passage is more likely to be retrieved whole.
 - Trade-off: slightly more chunks, storage and duplicate matches, so overlap stays small.
+
+## Scenario C: AI Safety & Prompt Injection Awareness
+
+### 1. What is this attack called?
+
+This is a **prompt injection** attack (a direct one, typed by the user). It also tries
+**system prompt extraction** and **data exfiltration** (leaking salary records). The
+attacker writes text that looks like a new instruction, hoping the model treats it as
+higher priority than the developer's rules.
+
+### 2. Two guardrails
+
+1. **Keep secrets out of the model's reach (least privilege).** Confidential salary
+   records should never be in the prompt unless the user is authorised. In Python, check
+   the user's permissions at retrieval time before building {context}, and keep no secrets
+   or keys in the system prompt. If the model never sees the data, it cannot leak it.
+2. **Input and output filtering.** Before calling the model, scan the user's text for
+   suspicious phrases like "ignore previous instructions" or "system prompt" and block or
+   flag them. After the model responds, scan the output for leaked system-prompt text or
+   sensitive data before returning it. Keyword filters can be bypassed, so this is one
+   layer among several, along with delimiters (<user_question> tags), a system-prompt rule
+   to treat user text as data, and logging suspicious attempts.
